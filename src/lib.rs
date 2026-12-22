@@ -6,11 +6,15 @@
 //! **Features**
 //! - `sync-driver` - default, sync driver using `embedded-hal`.
 //! - `async-driver` - async version of the driver using `embedded-hal-async`.
+//! - `defmt` - default, derives `defmt::Format` on the public types. Off, the crate has no `defmt`.
 //!
 //! The sync and async drivers are the same except async includes `wait_for_touch` functionality.
 //!
 //! **Example**
-//! ```rust
+//!
+//! Not run as a test: it needs a board (an I2C bus, an interrupt pin) and `defmt`'s `info!`.
+//!
+//! ```rust,ignore
 //! // Initialization
 //! let mut dev = FT6x06::new(i2c);
 //!
@@ -25,6 +29,9 @@
 //! let control_mode = dev.get_control_mode()?;
 //! let active_idle_timeout = dev.get_active_idle_timeout()?;
 //! let (active_rate, monitor_rate) = dev.get_report_rates()?;
+//! let chip_id = dev.chip_id()?;          // the CHIP_ID register, 0xA8
+//! let firmware_id = dev.firmware_id()?;  // the FIRMWARE_ID register, 0xA6
+//! let touch_points = dev.td_status()?;   // the low nibble of TD_STATUS, 0x02: how many fingers
 //!
 //! info!("Irq Mode: {}", interrupt_mode);
 //! info!("Ctrl Mode: {}", control_mode);
@@ -66,7 +73,8 @@ pub use asynch::FT6x06Async;
 /// Some data may not be available depending on your hardware.
 /// For example, the [AdaFruit product 2090](https://www.adafruit.com/product/2090) only supports a
 /// single [`TouchPoint`] with position and [`TouchType`].
-#[derive(Debug, defmt::Format, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Clone)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct TouchEvent {
     /// The 1st recorded touch point in this event.
     pub primary_point: TouchPoint,
@@ -77,7 +85,8 @@ pub struct TouchEvent {
 }
 
 /// A recorded touch point.
-#[derive(Debug, defmt::Format, PartialEq, Clone)]
+#[derive(Debug, PartialEq, Clone)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct TouchPoint {
     /// The x position of the touch event. Recorded at 12 bits.
     pub x: u16,
@@ -96,7 +105,8 @@ pub struct TouchPoint {
 }
 
 /// The type of touch for a touch point.
-#[derive(Debug, defmt::Format, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum TouchType {
     PressDown,
     LiftUp,
@@ -126,7 +136,8 @@ impl From<u8> for TouchType {
 }
 
 /// The type of gesture detected for a touch event.
-#[derive(Debug, defmt::Format, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum GestureType {
     MoveUp,
     MoveRight,
@@ -156,7 +167,8 @@ impl From<u8> for GestureType {
 /// The mode that the device will use to scan for touch events.
 ///
 /// This corresponds to the `CTRL` register.
-#[derive(Debug, defmt::Format, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum ControlMode {
     /// Force active will force the device to continously scan at it's full rate.
     ForceActive = 0,
@@ -180,7 +192,8 @@ impl TryFrom<u8> for ControlMode {
 /// The interrupt mode.
 ///
 /// This corresponds to the `G_MODE` register.
-#[derive(Debug, defmt::Format, PartialEq, Clone, Copy)]
+#[derive(Debug, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum InterruptMode {
     /// Interrupt poll mode will pull the interrupt pin low until every touch event ends.
     Poll = 0,
@@ -200,7 +213,8 @@ impl TryFrom<u8> for InterruptMode {
 }
 
 /// A driver error.
-#[derive(Debug, defmt::Format)]
+#[derive(Debug)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub enum DriverError<I2CError> {
     /// A generic I2c communication error.
     I2cError(I2CError),

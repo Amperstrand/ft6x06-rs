@@ -24,10 +24,12 @@
 **Features**
 - `sync-driver` - default, sync driver using `embedded-hal`.
 - `async-driver` - async version of the driver using `embedded-hal-async`.
+- `defmt` - default, derives `defmt::Format` on the public types. Off, the crate has no `defmt`.
 
 **Example**
 ```rs
-// Initialization
+// Initialization. The device is at 0x38 unless it is wired otherwise:
+// FT6x06::new_with_addr(i2c, 0x2A) speaks to it wherever it is.
 let mut dev = FT6x06::new(i2c);
 
 // Configure the device.
@@ -41,6 +43,9 @@ let interrupt_mode = dev.get_interrupt_mode()?;
 let control_mode = dev.get_control_mode()?;
 let active_idle_timeout = dev.get_active_idle_timeout()?;
 let (active_rate, monitor_rate) = dev.get_report_rates()?;
+let chip_id = dev.chip_id()?;          // the CHIP_ID register, 0xA8
+let firmware_id = dev.firmware_id()?;  // the FIRMWARE_ID register, 0xA6
+let touch_points = dev.td_status()?;   // the low nibble of TD_STATUS, 0x02: how many fingers
 
 info!("Irq Mode: {}", interrupt_mode);
 info!("Ctrl Mode: {}", control_mode);

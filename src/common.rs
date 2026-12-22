@@ -7,10 +7,13 @@ use crate::{GestureType, TouchEvent, TouchPoint, TouchType};
 // Register addresses
 pub(crate) const I2C_ADDR: u8 = 0x38;
 pub(crate) const GEST_ID_ADDR: u8 = 0x01;
+pub(crate) const TD_STATUS_ADDR: u8 = 0x02;
 pub(crate) const CTRL_ADDR: u8 = 0x86;
 pub(crate) const TIME_ENTER_MONITOR_ADDR: u8 = 0x87;
 pub(crate) const PERIOD_ACTIVE_ADDR: u8 = 0x88;
 pub(crate) const G_MODE_ADDR: u8 = 0xA4;
+pub(crate) const FIRMWARE_ID_ADDR: u8 = 0xA6;
+pub(crate) const CHIP_ID_ADDR: u8 = 0xA8;
 
 /// Extract a full touch event from a batch i2c read.
 ///
